@@ -68,3 +68,62 @@ def test_padding_frames_are_skipped() -> None:
     d = (torch.tensor(base["gradients"]["weight"]["chunked"])
          - torch.tensor(more["gradients"]["weight"]["chunked"])).abs().max().item()
     assert d <= 1e-12
+
+
+def test_sparse_cpp_posterior_peak_invariant_to_vocab() -> None:
+    """后验聚合缓冲峰值只取决于 (T_chunk, M<=L+1)，不随词表 V 增长。"""
+    from app import ctc_chunk as cc
+
+    def payload(V: int) -> dict:
+        return {
+            "blank": 0,
+            "precision": "float64",
+            "tolerance": 1e-6,
+            "seed": 777,
+            "vocab_size": V,
+            "targets": [3, 3, 1, 3],
+            "chunks": [
+                {"features": torch.randn(7, 5, generator=torch.Generator().manual_seed(1),
+                                         dtype=torch.float64).tolist(), "valid_frames": 5},
+                {"features": torch.randn(6, 5, generator=torch.Generator().manual_seed(2),
+                                         dtype=torch.float64).tolist(), "valid_frames": 4},
+                {"features": torch.randn(5, 5, generator=torch.Generator().manual_seed(3),
+                                         dtype=torch.float64).tolist(), "valid_frames": 4},
+            ],
+        }
+
+    r64 = run_verification(payload(64))
+    r8192 = run_verification(payload(8192))
+    assert r64["comparison"]["passed"] and r8192["comparison"]["passed"]
+    al64, al_big = r64["alignment"], r8192["alignment"]
+    assert al64["posterior_buffer_depends_on_vocab"] is False
+    assert al64["posterior_buffer_peak_bytes"] == al_big["posterior_buffer_peak_bytes"]
+    assert al64["sparse_unique_label_columns_peak"] == \
+        al_big["sparse_unique_label_columns_peak"]
+
+    # 对照：旧稠密路径峰值随 V 线性增长
+    cc.LEGACY_DENSE_POSTERIOR = True
+    try:
+        legacy = run_verification(payload(8192))
+    finally:
+        cc.LEGACY_DENSE_POSTERIOR = False
+    assert legacy["alignment"]["posterior_buffer_peak_bytes"] > \
+        al_big["posterior_buffer_peak_bytes"]
+
+
+def test_sparse_and_legacy_dense_gradients_match() -> None:
+    from app import ctc_chunk as cc
+    req = _load("repeat_labels_across_chunks.json")
+    sparse = run_verification(req)
+    cc.LEGACY_DENSE_POSTERIOR = True
+    try:
+        dense = run_verification(json.loads(json.dumps(req)))
+    finally:
+        cc.LEGACY_DENSE_POSTERIOR = False
+    assert abs(sparse["loss"]["chunked_sum"] - dense["loss"]["chunked_sum"]) == 0.0
+    dW = (torch.tensor(sparse["gradients"]["weight"]["chunked"])
+          - torch.tensor(dense["gradients"]["weight"]["chunked"])).abs().max().item()
+    db = (torch.tensor(sparse["gradients"]["bias"]["chunked"])
+          - torch.tensor(dense["gradients"]["bias"]["chunked"])).abs().max().item()
+    assert dW <= 1e-13 and db <= 1e-13
+

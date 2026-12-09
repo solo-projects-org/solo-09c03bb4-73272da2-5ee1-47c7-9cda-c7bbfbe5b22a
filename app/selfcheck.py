@@ -232,6 +232,9 @@ def main() -> int:
     r32 = run_verification(f32)
     e32 = r32["comparison"]["max_abs_error_overall"] if r32["legal_alignment"] else float("inf")
     check("float32 chunked-vs-reference within 1e-5", e32 <= 1e-5, f"max_err={e32:.3e}")
+    check("float32 uses torch fallback backend",
+          r32["alignment"]["posterior_backend"] == "torch_fallback_fp32",
+          r32["alignment"]["posterior_backend"])
     print(f"    (float32 实测最大误差 {e32:.3e}；接口默认 float64 以满足 1e-6)")
 
     # 6) 无合法对齐（引擎层） ----------------------------------------------
@@ -252,6 +255,111 @@ def main() -> int:
     r_il2 = run_verification(make_payload(1, [1, 1, 1], [1], [0], D=3, V=5))
     check("triple-repeat T=1 illegal", not r_il2["legal_alignment"]
           and "至少需要 5" in r_il2["reason"], r_il2["reason"])
+
+    # 6b) C++ 稀疏后验热路径专项 -------------------------------------------
+    from app import ctc_chunk as cc
+    from app.native import (aggregate_posteriors, native_available,
+                            torch_aggregate_posteriors)
+    check("C++ native library loaded", native_available())
+    sp_payload = make_payload(2026, [3, 3, 1, 3], [5, 4, 4], [2, 1, 0], D=5, V=64)
+    r_sp = run_verification(copy.deepcopy(sp_payload))
+    check("sparse(C++) path passed", r_sp["legal_alignment"]
+          and r_sp["comparison"]["passed"],
+          str(r_sp["comparison"]))
+    check("sparse path backend reported",
+          r_sp["alignment"]["posterior_backend"] == "cpp_ctypes",
+          r_sp["alignment"]["posterior_backend"])
+    check("sparse posterior peak independent of V flag",
+          r_sp["alignment"]["posterior_buffer_depends_on_vocab"] is False)
+
+    # C++ 内核 vs 纯 torch 回退：随机但“归一化”的逐状态 gamma 分布逐项对齐
+    g_nat = torch.Generator().manual_seed(99)
+    Tt, Uu = 7, 9
+    z_test = cc.expanded_labels([4, 4, 2, 1])
+    raw = torch.randn(Tt, Uu, generator=g_nat, dtype=torch.float64)
+    log_gamma = raw - torch.logsumexp(raw, dim=1, keepdim=True)  # 每行归一化
+    lz = torch.tensor(0.0, dtype=torch.float64)
+    A_nat = torch.zeros_like(log_gamma)
+    D_nat = log_gamma.clone()                              # A+D-logZ = log_gamma
+    c_cpp, lab_cpp = aggregate_posteriors(A_nat, D_nat, z_test, lz)
+    c_t, lab_t = torch_aggregate_posteriors(A_nat, D_nat, z_test, lz)
+    check("cpp vs torch labels identical", torch.equal(lab_cpp, lab_t))
+    check("cpp vs torch posteriors ~1e-15",
+          (c_cpp - c_t).abs().max().item() <= 1e-14,
+          f"{(c_cpp - c_t).abs().max().item():.3e}")
+    # 后验行和（去重标签覆盖 z 全部状态）应≈1
+    check("posterior row sums ~1", bool((c_cpp.sum(1) - 1.0).abs().max() <= 1e-12),
+          f"{(c_cpp.sum(1) - 1.0).abs().max().item():.3e}")
+
+    # 新稀疏路径 vs 旧稠密路径：损失与全量 W/b 梯度逐项一致
+    cc.LEGACY_DENSE_POSTERIOR = True
+    try:
+        r_legacy = run_verification(copy.deepcopy(sp_payload))
+    finally:
+        cc.LEGACY_DENSE_POSTERIOR = False
+    dL_nl = abs(r_sp["loss"]["chunked_sum"] - r_legacy["loss"]["chunked_sum"])
+    dW_nl = (torch.tensor(r_sp["gradients"]["weight"]["chunked"])
+             - torch.tensor(r_legacy["gradients"]["weight"]["chunked"])).abs().max().item()
+    db_nl = (torch.tensor(r_sp["gradients"]["bias"]["chunked"])
+             - torch.tensor(r_legacy["gradients"]["bias"]["chunked"])).abs().max().item()
+    check("sparse vs dense loss identical", dL_nl == 0.0, f"{dL_nl:.3e}")
+    check("sparse vs dense dW ~1e-15", dW_nl <= 1e-13, f"{dW_nl:.3e}")
+    check("sparse vs dense db ~1e-15", db_nl <= 1e-13, f"{db_nl:.3e}")
+
+    # V 解耦：同特征/同转写，V=64 与 V=4096 的后验峰值必须相同且不随 V 增长
+    v_payload = make_payload(2027, [3, 3, 1, 3], [5, 4, 4], [2, 1, 0], D=5, V=64)
+    def no_head_payload(V: int, seed: int) -> dict:
+        p = copy.deepcopy(v_payload)
+        p.pop("head", None)
+        p["vocab_size"] = V
+        p["seed"] = seed
+        return p
+    r_v64 = run_verification(no_head_payload(64, 777))
+    r_v4096 = run_verification(no_head_payload(4096, 777))
+    pk64 = r_v64["alignment"]["posterior_buffer_peak_bytes"]
+    pk4096 = r_v4096["alignment"]["posterior_buffer_peak_bytes"]
+    check("posterior peak V-invariant", pk64 == pk4096 and pk64 > 0, f"{pk64} vs {pk4096}")
+    cc.LEGACY_DENSE_POSTERIOR = True
+    try:
+        r_v4096_legacy = run_verification(no_head_payload(4096, 777))
+    finally:
+        cc.LEGACY_DENSE_POSTERIOR = False
+    pk_legacy = r_v4096_legacy["alignment"]["posterior_buffer_peak_bytes"]
+    check("legacy dense peak grows with V (control)", pk_legacy > pk4096,
+          f"legacy={pk_legacy} sparse={pk4096}")
+
+    # 换切块位置 / 改补齐值：float64 损失与梯度与整段参考逐项对齐（1e-6）
+    base_eff = []
+    for ch in sp_payload["chunks"]:
+        base_eff.append([row[:] for row in ch["features"][:ch["valid_frames"]]])
+    flat_rows = [row for block in base_eff for row in block]
+    # 新切块：13 帧切成 [4, 9]（原 [5,4,4]=13），并加不同补齐值（0.123 而非 0）
+    split_at = 4
+    re_chunks = []
+    bounds = [0, split_at, len(flat_rows)]
+    pad_val = 0.123
+    for ci, (lo, hi) in enumerate(zip(bounds[:-1], bounds[1:])):
+        rows = [r[:] for r in flat_rows[lo:hi]]
+        rows_padded = rows + [[pad_val] * len(rows[0]) for _ in range(2)]
+        re_chunks.append({"features": rows_padded, "valid_frames": hi - lo})
+    re_payload = {
+        "blank": 0, "precision": "float64", "tolerance": 1e-6,
+        "targets": copy.deepcopy(sp_payload["targets"]),
+        "head": copy.deepcopy(sp_payload["head"]),
+        "chunks": re_chunks,
+    }
+    r_re = run_verification(re_payload)
+    check("re-chunk/re-pad legal+passed", r_re["legal_alignment"]
+          and r_re["comparison"]["passed"],
+          str(r_re["comparison"]))
+    check("re-chunk/re-pad loss matches original",
+          abs(r_re["loss"]["chunked_sum"] - r_sp["loss"]["chunked_sum"]) <= 1e-12,
+          f"{abs(r_re['loss']['chunked_sum'] - r_sp['loss']['chunked_sum']):.3e}")
+    dW_re = (torch.tensor(r_re["gradients"]["weight"]["chunked"])
+             - torch.tensor(r_sp["gradients"]["weight"]["chunked"])).abs().max().item()
+    check("re-chunk/re-pad dW matches original <=1e-12", dW_re <= 1e-12, f"{dW_re:.3e}")
+    check("re-chunk/re-pad padding skipped count",
+          r_re["request_summary"]["padded_frames_skipped"] == 4)
 
     # 7) FastAPI HTTP 层（TestClient） --------------------------------------
     from fastapi.testclient import TestClient

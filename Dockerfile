@@ -7,9 +7,10 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
-# libgomp1：CPU 版 PyTorch 的 OpenMP 运行时依赖
+# libgomp1：CPU 版 PyTorch 的 OpenMP 运行时依赖；
+# g++：编译 app/native 下的 C++ 后验聚合热路径（纯 ctypes，无需 Python 开发头）
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgomp1 \
+    && apt-get install -y --no-install-recommends libgomp1 g++ \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -24,6 +25,10 @@ RUN python -m pip install -r requirements.txt
 
 COPY app ./app
 COPY examples ./examples
+
+# 编译 C++ 后验聚合热路径为 libctc_native.so（运行期经 ctypes 惰性加载；
+# 若编译产物缺失，应用自动回退到等价的纯 torch 聚合）
+RUN chmod +x app/native/build.sh && app/native/build.sh
 
 EXPOSE 8000
 

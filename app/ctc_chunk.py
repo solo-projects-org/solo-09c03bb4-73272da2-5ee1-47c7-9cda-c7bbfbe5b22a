@@ -29,12 +29,16 @@ from __future__ import annotations
 
 import logging
 import math
+import os
+import time
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Iterator, Optional
 
 import torch
 import torch.nn.functional as F
+
+from .native import aggregate_posteriors, backend_name, torch_aggregate_posteriors
 
 logger = logging.getLogger("ctc_chunk")
 
@@ -43,6 +47,9 @@ DEFAULT_TOLERANCE = 1e-6
 DEFAULT_SEED = 20261208
 DEFAULT_HEAD_SCALE = 0.35
 DEFAULT_BIAS_SCALE = 0.15
+
+# 设为 1 时启用旧的“整张词表稠密后验 g[T,V]”路径，仅供新旧性能/内存对账。
+LEGACY_DENSE_POSTERIOR = os.environ.get("CTC_LEGACY_DENSE_POSTERIOR", "0") == "1"
 
 _DTYPE_MAP = {
     "float64": torch.float64,
@@ -312,9 +319,12 @@ def gather_emissions(logp: torch.Tensor, z: list[int]) -> torch.Tensor:
 
 def posterior_coefficients(A: torch.Tensor, D: torch.Tensor, log_z: torch.Tensor,
                            vocab_size: int, z: list[int]) -> torch.Tensor:
-    """由前后向表计算 g[t,c] = dL/d logp[t,c] = -Σ_{u:z[u]=c} exp(A+D-logZ)。
+    """[旧路径] 由前后向表计算 g[t,c] = dL/d logp[t,c] = -Σ_{u:z[u]=c} exp(A+D-logZ)。
 
     返回形状 ``(T_chunk, V)`` 的 detach 系数（非正；每行求和约 -1）。
+    该稠密分配随词表 V 线性增长，仅在 ``CTC_LEGACY_DENSE_POSTERIOR=1`` 的
+    新旧对账/基准中使用；生产路径改用
+    :func:`app.native.aggregate_posteriors` 的去重标签稀疏聚合。
     """
     n = A.shape[0]
     log_gamma_state = A + D - log_z  # log P(state u at frame t | x)
@@ -475,6 +485,7 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
     meter.add(boundary_bytes)  # 边界向量列表在整个分块计算期间驻留（函数末尾释放记账）
     prev = virtual
     phase_a_frames = 0
+    t_phase_a_start = time.perf_counter()
     for i, (Fi, n) in enumerate(zip(data.feat_blocks, data.counts)):
         with torch.no_grad():
             logp = F.log_softmax(Fi @ data.W0.t() + data.b0, dim=-1)
@@ -494,6 +505,7 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
     log_z = torch.logsumexp(
         torch.stack([a_end[-1][U - 1], a_end[-1][U - 2]]), dim=0)
     legal = bool(torch.isfinite(log_z))
+    phase_a_seconds = time.perf_counter() - t_phase_a_start
 
     if not legal:
         meter.remove(boundary_bytes)
@@ -509,12 +521,16 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
                 "total_valid_frames": T_total,
                 "phase_a_alignment_frames": phase_a_frames,
                 "recomputed_alignment_frames": 0,
+                "phase_a_seconds": phase_a_seconds,
+                "phase_b_gradient_seconds": None,
                 "alignment_state_peak_bytes": meter.peak_bytes,
                 "memory_breakdown": {
                     "dtype_bytes": dt_bytes,
                     "boundary_state_vectors": K,
                     "boundary_state_bytes": boundary_bytes,
                     "max_chunk_valid_frames": max(data.counts),
+                    "posterior_backend": ("legacy_dense_vocab" if LEGACY_DENSE_POSTERIOR
+                                          else backend_name(dtype)),
                     "peak_accounting_note": "阶段A仅保留每块末尾 log-alpha 边界向量",
                 },
             },
@@ -532,6 +548,12 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
     recomputed_alpha_rows = 0
     recomputed_beta_rows = 0
     max_head_graphs_live = 0
+    # 后验缓冲峰值：新路径只与 (T_chunk, M<=L+1) 有关，与词表 V 无关；
+    # 旧稠密路径为 (T_chunk, V)，随 V 增长。两者口径在响应中分别披露。
+    max_posterior_bytes = 0
+    max_posterior_elements = 0
+    sparse_label_columns_max = 0
+    t_phase_b_start = time.perf_counter()
 
     for i in range(K - 1, -1, -1):
         Fi = data.feat_blocks[i]
@@ -563,17 +585,41 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
         C0 = E[0] + D[0]
         c_carry = C0.detach()
 
-        g_i = posterior_coefficients(A, D, log_z, V, z)
         recomputed_alpha_rows += n
         recomputed_beta_rows += n
 
-        table_bytes = (A.numel() + D.numel() + E.numel() + g_i.numel()) * dt_bytes
+        if LEGACY_DENSE_POSTERIOR:
+            # 旧热路径（对账用）：稠密 g[T,V]，按词表 V 循环，随 V 分配
+            g_i = posterior_coefficients(A, D, log_z, V, z)
+            posterior_bytes = g_i.numel() * dt_bytes
+            posterior_elements = g_i.numel()
+            table_bytes = (A.numel() + D.numel() + E.numel() + g_i.numel()) * dt_bytes
+        else:
+            # 新热路径：C++ 仅在展开状态 U 上聚合，输出 coef[T,M] 与 labels[M]，
+            # M <= L+1（去重标签数），不含任何按 V 定长的缓冲。
+            coef, uniq_labels = aggregate_posteriors(A, D, z, log_z)
+            M = int(uniq_labels.numel())
+            sparse_label_columns_max = max(sparse_label_columns_max, M)
+            posterior_bytes = (coef.numel() * dt_bytes
+                               + uniq_labels.numel() * uniq_labels.element_size())
+            posterior_elements = coef.numel() + uniq_labels.numel()
+            table_bytes = ((A.numel() + D.numel() + E.numel()) * dt_bytes
+                           + coef.numel() * dt_bytes
+                           + uniq_labels.numel() * uniq_labels.element_size())
+        max_posterior_bytes = max(max_posterior_bytes, posterior_bytes)
+        max_posterior_elements = max(max_posterior_elements, posterior_elements)
+
         with meter.scope(f"chunk_{i}_recomputed_tables", table_bytes):
             # —— 关键约束：这里只为当前块的声学头建立反传图 ——
             W_chunk = data.W0.clone().detach().requires_grad_(True)
             b_chunk = data.b0.clone().detach().requires_grad_(True)
             logp_chunk = F.log_softmax(Fi @ W_chunk.t() + b_chunk, dim=-1)
-            surrogate = (g_i * logp_chunk).sum()
+            if LEGACY_DENSE_POSTERIOR:
+                surrogate = (g_i * logp_chunk).sum()
+            else:
+                # 仅 gather 转录涉及的 M 个标签列；未出现标签后验为 0，贡献为 0。
+                # 与旧稠密代理 (g[T,V]*logp[T,V]).sum() 逐项等价。
+                surrogate = -(coef * logp_chunk[:, uniq_labels]).sum()
             gW_i, gb_i = torch.autograd.grad(surrogate, (W_chunk, b_chunk))
             grad_W += gW_i.detach()
             grad_b += gb_i.detach()
@@ -581,9 +627,13 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
             # autograd.grad 默认释放该图；显式删除所有中间引用
             del W_chunk, b_chunk, logp_chunk, surrogate, gW_i, gb_i
 
-        del A, D, E, g_i, C0
+        if LEGACY_DENSE_POSTERIOR:
+            del A, D, E, g_i, C0
+        else:
+            del A, D, E, coef, uniq_labels, C0
 
     meter.remove(boundary_bytes)
+    phase_b_seconds = time.perf_counter() - t_phase_b_start
 
     recomputed_frames = recomputed_alpha_rows + recomputed_beta_rows
     alignment_report = {
@@ -593,6 +643,8 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
         "padded_frames_skipped": int(data.padded_skipped),
         "phase_a_alignment_frames": phase_a_frames,
         "recomputed_alignment_frames": int(recomputed_frames),
+        "phase_a_seconds": float(phase_a_seconds),
+        "phase_b_gradient_seconds": float(phase_b_seconds),
         "recompute_breakdown": {
             "forward_alpha_rows_recomputed": int(recomputed_alpha_rows),
             "backward_beta_rows_recomputed": int(recomputed_beta_rows),
@@ -602,6 +654,12 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
         "alignment_peak_bytes": int(meter.peak_bytes),
         "max_concurrent_acoustic_head_backprop_graphs": int(max_head_graphs_live),
         "full_acoustic_output_concatenated_in_chunked_path": False,
+        "posterior_backend": ("legacy_dense_vocab" if LEGACY_DENSE_POSTERIOR
+                              else backend_name(dtype)),
+        "posterior_buffer_peak_bytes": int(max_posterior_bytes),
+        "posterior_buffer_peak_elements": int(max_posterior_elements),
+        "posterior_buffer_depends_on_vocab": bool(LEGACY_DENSE_POSTERIOR),
+        "sparse_unique_label_columns_peak": int(sparse_label_columns_max),
         "memory_breakdown": {
             "dtype": data.dtype_name,
             "dtype_bytes": dt_bytes,
@@ -612,6 +670,12 @@ def _chunked_ctc(data: PreparedData, req: NormalizedRequest,
             "boundary_state_bytes": boundary_bytes,
             "max_chunk_valid_frames": max(data.counts),
             "peak_scope_accounting": {k: int(v) for k, v in meter.scope_bytes.items()},
+            "posterior_peak_note": (
+                "旧路径：g[T,V] 稠密后验，峰值随词表 V 线性增长"
+                if LEGACY_DENSE_POSTERIOR else
+                "新路径：coef[T,M]+labels[M]，M<=L+1 为转录去重标签数，"
+                "聚合临时缓冲与传给反传的后验系数均不按 V 分配"
+            ),
         },
     }
     return {

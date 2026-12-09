@@ -1,15 +1,16 @@
+/home/node/.local/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
 [PASS] example/repeat_labels_across_chunks legal
 [PASS] example/repeat_labels_across_chunks chunked-vs-reference passed<=1e-6 -- max_err=7.327e-15
 [PASS] example/repeat_labels_across_chunks loss abs<=1e-6 -- 0.000e+00
 [PASS] example/repeat_labels_across_chunks dW abs<=1e-6 -- 7.327e-15
-[PASS] example/repeat_labels_across_chunks db abs<=1e-6 -- 1.776e-15
+[PASS] example/repeat_labels_across_chunks db abs<=1e-6 -- 2.665e-15
 [PASS] example/repeat_labels_across_chunks vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=15.850800
 [PASS] example/repeat_labels_across_chunks vs nn.CTCLoss grader dW -- max|dW|=7.327e-15
-[PASS] example/repeat_labels_across_chunks vs nn.CTCLoss grader db -- max|db|=1.776e-15
-[PASS] example/repeat_labels_across_chunks peak_bytes>0 -- 1136
+[PASS] example/repeat_labels_across_chunks vs nn.CTCLoss grader db -- max|db|=2.665e-15
+[PASS] example/repeat_labels_across_chunks peak_bytes>0 -- 912
 [PASS] example/repeat_labels_across_chunks recomputed_frames==2T -- 24 vs 24
 [PASS] example/repeat_labels_across_chunks single graph invariant flag
-wrote /workspace/examples/expected_response.json
 [PASS] minimal-single-label-T1 legal
 [PASS] minimal-single-label-T1 chunked-vs-reference passed<=1e-6 -- max_err=5.551e-17
 [PASS] minimal-single-label-T1 loss abs<=1e-6 -- 0.000e+00
@@ -51,7 +52,7 @@ wrote /workspace/examples/expected_response.json
 [PASS] repeat-pair-cross-boundary vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=12.544268
 [PASS] repeat-pair-cross-boundary vs nn.CTCLoss grader dW -- max|dW|=3.109e-15
 [PASS] repeat-pair-cross-boundary vs nn.CTCLoss grader db -- max|db|=1.332e-15
-[PASS] repeat-pair-cross-boundary peak_bytes>0 -- 784
+[PASS] repeat-pair-cross-boundary peak_bytes>0 -- 640
 [PASS] repeat-pair-cross-boundary recomputed_frames==2T -- 16 vs 16
 [PASS] repeat-pair-cross-boundary single graph invariant flag
 [PASS] double-repeat-[1,1,2,2]-min6 legal
@@ -62,7 +63,7 @@ wrote /workspace/examples/expected_response.json
 [PASS] double-repeat-[1,1,2,2]-min6 vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=13.392794
 [PASS] double-repeat-[1,1,2,2]-min6 vs nn.CTCLoss grader dW -- max|dW|=3.109e-15
 [PASS] double-repeat-[1,1,2,2]-min6 vs nn.CTCLoss grader db -- max|db|=1.776e-15
-[PASS] double-repeat-[1,1,2,2]-min6 peak_bytes>0 -- 984
+[PASS] double-repeat-[1,1,2,2]-min6 peak_bytes>0 -- 936
 [PASS] double-repeat-[1,1,2,2]-min6 recomputed_frames==2T -- 12 vs 12
 [PASS] double-repeat-[1,1,2,2]-min6 single graph invariant flag
 [PASS] triple-repeat-min5-split-3+2 legal
@@ -73,18 +74,18 @@ wrote /workspace/examples/expected_response.json
 [PASS] triple-repeat-min5-split-3+2 vs nn.CTCLoss grader loss -- dL=1.776e-15 ref=13.978790
 [PASS] triple-repeat-min5-split-3+2 vs nn.CTCLoss grader dW -- max|dW|=3.886e-15
 [PASS] triple-repeat-min5-split-3+2 vs nn.CTCLoss grader db -- max|db|=3.109e-15
-[PASS] triple-repeat-min5-split-3+2 peak_bytes>0 -- 832
+[PASS] triple-repeat-min5-split-3+2 peak_bytes>0 -- 728
 [PASS] triple-repeat-min5-split-3+2 recomputed_frames==2T -- 10 vs 10
 [PASS] triple-repeat-min5-split-3+2 single graph invariant flag
 [PASS] aba-three-chunks legal
-[PASS] aba-three-chunks chunked-vs-reference passed<=1e-6 -- max_err=1.776e-15
+[PASS] aba-three-chunks chunked-vs-reference passed<=1e-6 -- max_err=1.791e-15
 [PASS] aba-three-chunks loss abs<=1e-6 -- 1.776e-15
-[PASS] aba-three-chunks dW abs<=1e-6 -- 1.680e-15
+[PASS] aba-three-chunks dW abs<=1e-6 -- 1.791e-15
 [PASS] aba-three-chunks db abs<=1e-6 -- 1.110e-15
 [PASS] aba-three-chunks vs nn.CTCLoss grader loss -- dL=1.776e-15 ref=10.213504
-[PASS] aba-three-chunks vs nn.CTCLoss grader dW -- max|dW|=1.680e-15
+[PASS] aba-three-chunks vs nn.CTCLoss grader dW -- max|dW|=1.791e-15
 [PASS] aba-three-chunks vs nn.CTCLoss grader db -- max|db|=1.110e-15
-[PASS] aba-three-chunks peak_bytes>0 -- 816
+[PASS] aba-three-chunks peak_bytes>0 -- 784
 [PASS] aba-three-chunks recomputed_frames==2T -- 14 vs 14
 [PASS] aba-three-chunks single graph invariant flag
 [PASS] repeat-straddle-3-chunks legal
@@ -95,7 +96,7 @@ wrote /workspace/examples/expected_response.json
 [PASS] repeat-straddle-3-chunks vs nn.CTCLoss grader loss -- dL=3.553e-15 ref=19.603116
 [PASS] repeat-straddle-3-chunks vs nn.CTCLoss grader dW -- max|dW|=8.660e-15
 [PASS] repeat-straddle-3-chunks vs nn.CTCLoss grader db -- max|db|=3.997e-15
-[PASS] repeat-straddle-3-chunks peak_bytes>0 -- 1080
+[PASS] repeat-straddle-3-chunks peak_bytes>0 -- 1008
 [PASS] repeat-straddle-3-chunks recomputed_frames==2T -- 18 vs 18
 [PASS] repeat-straddle-3-chunks single graph invariant flag
 [PASS] longish-random-1 legal
@@ -106,38 +107,29 @@ wrote /workspace/examples/expected_response.json
 [PASS] longish-random-1 vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=22.431125
 [PASS] longish-random-1 vs nn.CTCLoss grader dW -- max|dW|=7.994e-15
 [PASS] longish-random-1 vs nn.CTCLoss grader db -- max|db|=3.553e-15
-[PASS] longish-random-1 peak_bytes>0 -- 2568
+[PASS] longish-random-1 peak_bytes>0 -- 2464
 [PASS] longish-random-1 recomputed_frames==2T -- 30 vs 30
 [PASS] longish-random-1 single graph invariant flag
 [PASS] longish-random-2 legal
-[PASS] longish-random-2 chunked-vs-reference passed<=1e-6 -- max_err=4.663e-15
+[PASS] longish-random-2 chunked-vs-reference passed<=1e-6 -- max_err=4.219e-15
 [PASS] longish-random-2 loss abs<=1e-6 -- 0.000e+00
-[PASS] longish-random-2 dW abs<=1e-6 -- 4.663e-15
+[PASS] longish-random-2 dW abs<=1e-6 -- 4.219e-15
 [PASS] longish-random-2 db abs<=1e-6 -- 3.553e-15
 [PASS] longish-random-2 vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=27.648373
-[PASS] longish-random-2 vs nn.CTCLoss grader dW -- max|dW|=4.663e-15
+[PASS] longish-random-2 vs nn.CTCLoss grader dW -- max|dW|=4.219e-15
 [PASS] longish-random-2 vs nn.CTCLoss grader db -- max|db|=3.553e-15
-[PASS] longish-random-2 peak_bytes>0 -- 1728
+[PASS] longish-random-2 peak_bytes>0 -- 1568
 [PASS] longish-random-2 recomputed_frames==2T -- 32 vs 32
 [PASS] longish-random-2 single graph invariant flag
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] legal
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] chunked-vs-reference passed<=1e-6 -- max_err=2.220e-15
-/tmp/ctc-venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-  from starlette.testclient import TestClient as TestClient  # noqa
-2026-12-08 17:25:04,588 INFO httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
-2026-12-08 17:25:04,617 INFO ctc_chunk.api: verify ok: loss_diff=0.000e+00 dW=7.327e-15 db=1.776e-15 passed=True peak_bytes=1136 recomputed_frames=24
-2026-12-08 17:25:04,619 INFO httpx: HTTP Request: POST http://testserver/verify "HTTP/1.1 200 OK"
-2026-12-08 17:25:04,628 INFO ctc_chunk.api: illegal alignment: 无合法 CTC 对齐：目标序列 [5, 5] 长度 L=2，其中相邻相同标签 1 对；按 CTC 规则，每对相邻相同标签之间必须至少有 1 个空白(0)帧隔开，因此整段至少需要 3 个有效帧，而各块有效帧合计 T=2（每块 [1, 1]）。
-2026-12-08 17:25:04,630 INFO httpx: HTTP Request: POST http://testserver/api/ctc/verify "HTTP/1.1 200 OK"
-2026-12-08 17:25:04,634 WARNING ctc_chunk.api: bad request: 目标标签中包含空白标签 0；targets 应只含非空标签 (>=1)
-2026-12-08 17:25:04,635 INFO httpx: HTTP Request: POST http://testserver/verify "HTTP/1.1 400 Bad Request"
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] loss abs<=1e-6 -- 0.000e+00
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] dW abs<=1e-6 -- 2.220e-15
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] db abs<=1e-6 -- 1.776e-15
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=13.097304
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] vs nn.CTCLoss grader dW -- max|dW|=2.220e-15
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] vs nn.CTCLoss grader db -- max|db|=1.776e-15
-[PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] peak_bytes>0 -- 3864
+[PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] peak_bytes>0 -- 3664
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] recomputed_frames==2T -- 20 vs 20
 [PASS] random-0 tgt=[6, 7, 2, 7, 6, 4] single graph invariant flag
 [PASS] random-1 tgt=[9, 7, 4] legal
@@ -148,18 +140,18 @@ wrote /workspace/examples/expected_response.json
 [PASS] random-1 tgt=[9, 7, 4] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=11.831965
 [PASS] random-1 tgt=[9, 7, 4] vs nn.CTCLoss grader dW -- max|dW|=1.554e-15
 [PASS] random-1 tgt=[9, 7, 4] vs nn.CTCLoss grader db -- max|db|=1.443e-15
-[PASS] random-1 tgt=[9, 7, 4] peak_bytes>0 -- 1104
+[PASS] random-1 tgt=[9, 7, 4] peak_bytes>0 -- 944
 [PASS] random-1 tgt=[9, 7, 4] recomputed_frames==2T -- 16 vs 16
 [PASS] random-1 tgt=[9, 7, 4] single graph invariant flag
 [PASS] random-2 tgt=[3, 4] legal
-[PASS] random-2 tgt=[3, 4] chunked-vs-reference passed<=1e-6 -- max_err=1.776e-15
+[PASS] random-2 tgt=[3, 4] chunked-vs-reference passed<=1e-6 -- max_err=1.332e-15
 [PASS] random-2 tgt=[3, 4] loss abs<=1e-6 -- 0.000e+00
-[PASS] random-2 tgt=[3, 4] dW abs<=1e-6 -- 1.776e-15
+[PASS] random-2 tgt=[3, 4] dW abs<=1e-6 -- 1.332e-15
 [PASS] random-2 tgt=[3, 4] db abs<=1e-6 -- 8.882e-16
 [PASS] random-2 tgt=[3, 4] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=8.471398
-[PASS] random-2 tgt=[3, 4] vs nn.CTCLoss grader dW -- max|dW|=1.776e-15
+[PASS] random-2 tgt=[3, 4] vs nn.CTCLoss grader dW -- max|dW|=1.332e-15
 [PASS] random-2 tgt=[3, 4] vs nn.CTCLoss grader db -- max|db|=8.882e-16
-[PASS] random-2 tgt=[3, 4] peak_bytes>0 -- 1480
+[PASS] random-2 tgt=[3, 4] peak_bytes>0 -- 1360
 [PASS] random-2 tgt=[3, 4] recomputed_frames==2T -- 18 vs 18
 [PASS] random-2 tgt=[3, 4] single graph invariant flag
 [PASS] random-3 tgt=[7, 5] legal
@@ -170,51 +162,51 @@ wrote /workspace/examples/expected_response.json
 [PASS] random-3 tgt=[7, 5] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=22.921296
 [PASS] random-3 tgt=[7, 5] vs nn.CTCLoss grader dW -- max|dW|=7.661e-15
 [PASS] random-3 tgt=[7, 5] vs nn.CTCLoss grader db -- max|db|=2.665e-15
-[PASS] random-3 tgt=[7, 5] peak_bytes>0 -- 1120
+[PASS] random-3 tgt=[7, 5] peak_bytes>0 -- 864
 [PASS] random-3 tgt=[7, 5] recomputed_frames==2T -- 26 vs 26
 [PASS] random-3 tgt=[7, 5] single graph invariant flag
 [PASS] random-4 tgt=[8, 8] legal
 [PASS] random-4 tgt=[8, 8] chunked-vs-reference passed<=1e-6 -- max_err=1.776e-15
 [PASS] random-4 tgt=[8, 8] loss abs<=1e-6 -- 0.000e+00
-[PASS] random-4 tgt=[8, 8] dW abs<=1e-6 -- 1.665e-15
+[PASS] random-4 tgt=[8, 8] dW abs<=1e-6 -- 1.776e-15
 [PASS] random-4 tgt=[8, 8] db abs<=1e-6 -- 1.776e-15
 [PASS] random-4 tgt=[8, 8] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=9.949284
-[PASS] random-4 tgt=[8, 8] vs nn.CTCLoss grader dW -- max|dW|=1.665e-15
+[PASS] random-4 tgt=[8, 8] vs nn.CTCLoss grader dW -- max|dW|=1.776e-15
 [PASS] random-4 tgt=[8, 8] vs nn.CTCLoss grader db -- max|db|=1.776e-15
-[PASS] random-4 tgt=[8, 8] peak_bytes>0 -- 1000
+[PASS] random-4 tgt=[8, 8] peak_bytes>0 -- 736
 [PASS] random-4 tgt=[8, 8] recomputed_frames==2T -- 10 vs 10
 [PASS] random-4 tgt=[8, 8] single graph invariant flag
 [PASS] random-5 tgt=[4] legal
 [PASS] random-5 tgt=[4] chunked-vs-reference passed<=1e-6 -- max_err=6.217e-15
 [PASS] random-5 tgt=[4] loss abs<=1e-6 -- 0.000e+00
-[PASS] random-5 tgt=[4] dW abs<=1e-6 -- 5.329e-15
+[PASS] random-5 tgt=[4] dW abs<=1e-6 -- 5.773e-15
 [PASS] random-5 tgt=[4] db abs<=1e-6 -- 6.217e-15
 [PASS] random-5 tgt=[4] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=21.749289
-[PASS] random-5 tgt=[4] vs nn.CTCLoss grader dW -- max|dW|=5.329e-15
+[PASS] random-5 tgt=[4] vs nn.CTCLoss grader dW -- max|dW|=5.773e-15
 [PASS] random-5 tgt=[4] vs nn.CTCLoss grader db -- max|db|=6.217e-15
-[PASS] random-5 tgt=[4] peak_bytes>0 -- 1072
+[PASS] random-5 tgt=[4] peak_bytes>0 -- 768
 [PASS] random-5 tgt=[4] recomputed_frames==2T -- 24 vs 24
 [PASS] random-5 tgt=[4] single graph invariant flag
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] legal
-[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] chunked-vs-reference passed<=1e-6 -- max_err=5.329e-15
+[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] chunked-vs-reference passed<=1e-6 -- max_err=5.773e-15
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] loss abs<=1e-6 -- 0.000e+00
-[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] dW abs<=1e-6 -- 5.329e-15
+[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] dW abs<=1e-6 -- 5.773e-15
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] db abs<=1e-6 -- 1.776e-15
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=27.444686
-[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] vs nn.CTCLoss grader dW -- max|dW|=5.329e-15
+[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] vs nn.CTCLoss grader dW -- max|dW|=5.773e-15
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] vs nn.CTCLoss grader db -- max|db|=1.776e-15
-[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] peak_bytes>0 -- 2944
+[PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] peak_bytes>0 -- 2752
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] recomputed_frames==2T -- 34 vs 34
 [PASS] random-6 tgt=[5, 5, 4, 5, 6, 6] single graph invariant flag
 [PASS] random-7 tgt=[1, 6, 1] legal
-[PASS] random-7 tgt=[1, 6, 1] chunked-vs-reference passed<=1e-6 -- max_err=1.243e-14
+[PASS] random-7 tgt=[1, 6, 1] chunked-vs-reference passed<=1e-6 -- max_err=1.288e-14
 [PASS] random-7 tgt=[1, 6, 1] loss abs<=1e-6 -- 0.000e+00
-[PASS] random-7 tgt=[1, 6, 1] dW abs<=1e-6 -- 1.243e-14
+[PASS] random-7 tgt=[1, 6, 1] dW abs<=1e-6 -- 1.288e-14
 [PASS] random-7 tgt=[1, 6, 1] db abs<=1e-6 -- 9.770e-15
 [PASS] random-7 tgt=[1, 6, 1] vs nn.CTCLoss grader loss -- dL=0.000e+00 ref=32.570290
-[PASS] random-7 tgt=[1, 6, 1] vs nn.CTCLoss grader dW -- max|dW|=1.243e-14
+[PASS] random-7 tgt=[1, 6, 1] vs nn.CTCLoss grader dW -- max|dW|=1.288e-14
 [PASS] random-7 tgt=[1, 6, 1] vs nn.CTCLoss grader db -- max|db|=9.770e-15
-[PASS] random-7 tgt=[1, 6, 1] peak_bytes>0 -- 1904
+[PASS] random-7 tgt=[1, 6, 1] peak_bytes>0 -- 1536
 [PASS] random-7 tgt=[1, 6, 1] recomputed_frames==2T -- 34 vs 34
 [PASS] random-7 tgt=[1, 6, 1] single graph invariant flag
 [PASS] padding-invariance loss -- dL=0.000e+00
@@ -222,6 +214,7 @@ wrote /workspace/examples/expected_response.json
 [PASS] padding-invariance skipped count -- 6
 [PASS] alias/(D,V) convention legal+passed -- err=2.220446049250313e-16
 [PASS] float32 chunked-vs-reference within 1e-5 -- max_err=7.153e-07
+[PASS] float32 uses torch fallback backend -- torch_fallback_fp32
     (float32 实测最大误差 7.153e-07；接口默认 float64 以满足 1e-6)
 [PASS] illegal example legal=false
 [PASS] illegal reason explains blank separation -- 无合法 CTC 对齐：目标序列 [5, 5] 长度 L=2，其中相邻相同标签 1 对；按 CTC 规则，每对相邻相同标签之间必须至少有 1 个空白(0)帧隔开，因此整段至少需要 3 个有效帧，而各块有效帧合计 T=2（每块 [1, 1]）。
@@ -230,17 +223,41 @@ wrote /workspace/examples/expected_response.json
 [PASS] illegal peak bytes reported
 [PASS] illegal reference inf noted -- {'loss': None, 'note': "参考 F.ctc_loss(reduction='sum') 前向结果为 inf（与分块路判定一致）"}
 [PASS] triple-repeat T=1 illegal -- 无合法 CTC 对齐：目标序列 [1, 1, 1] 长度 L=3，其中相邻相同标签 2 对；按 CTC 规则，每对相邻相同标签之间必须至少有 1 个空白(0)帧隔开，因此整段至少需要 5 个有效帧，而各块有效帧合计 T=1（每块 [1]）。
+[PASS] C++ native library loaded
+[PASS] sparse(C++) path passed -- {'tolerance': 1e-06, 'criterion': '分块路与参考路损失及 W/b 梯度逐项绝对误差 <= tolerance', 'max_abs_loss_error': 0.0, 'max_abs_weight_grad_error': 5.662137425588298e-15, 'max_abs_bias_grad_error': 1.7763568394002505e-15, 'max_abs_error_overall': 5.662137425588298e-15, 'weight_elements_within_tolerance': 320, 'weight_elements_total': 320, 'bias_elements_within_tolerance': 64, 'bias_elements_total': 64, 'passed': True}
+[PASS] sparse path backend reported -- cpp_ctypes
+[PASS] sparse posterior peak independent of V flag
+[PASS] cpp vs torch labels identical
+[PASS] cpp vs torch posteriors ~1e-15 -- 1.110e-16
+[PASS] posterior row sums ~1 -- 3.331e-16
+[PASS] sparse vs dense loss identical -- 0.000e+00
+[PASS] sparse vs dense dW ~1e-15 -- 0.000e+00
+[PASS] sparse vs dense db ~1e-15 -- 0.000e+00
+[PASS] posterior peak V-invariant -- 144 vs 144
+[PASS] legacy dense peak grows with V (control) -- legacy=163840 sparse=144
+/home/node/.local/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-09 01:12:30,577 INFO httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
+2026-12-09 01:12:30,629 INFO ctc_chunk.api: verify ok: loss_diff=0.000e+00 dW=7.327e-15 db=2.665e-15 passed=True peak_bytes=912 recomputed_frames=24
+2026-12-09 01:12:30,633 INFO httpx: HTTP Request: POST http://testserver/verify "HTTP/1.1 200 OK"
+2026-12-09 01:12:30,648 INFO ctc_chunk.api: illegal alignment: 无合法 CTC 对齐：目标序列 [5, 5] 长度 L=2，其中相邻相同标签 1 对；按 CTC 规则，每对相邻相同标签之间必须至少有 1 个空白(0)帧隔开，因此整段至少需要 3 个有效帧，而各块有效帧合计 T=2（每块 [1, 1]）。
+2026-12-09 01:12:30,654 INFO httpx: HTTP Request: POST http://testserver/api/ctc/verify "HTTP/1.1 200 OK"
+2026-12-09 01:12:30,660 WARNING ctc_chunk.api: bad request: 目标标签中包含空白标签 0；targets 应只含非空标签 (>=1)
+2026-12-09 01:12:30,661 INFO httpx: HTTP Request: POST http://testserver/verify "HTTP/1.1 400 Bad Request"
+2026-12-09 01:12:30,666 WARNING ctc_chunk.api: bad request: 字段 chunks 必须是非空数组，元素为特征块
+2026-12-09 01:12:30,667 INFO httpx: HTTP Request: POST http://testserver/verify "HTTP/1.1 400 Bad Request"
+[PASS] re-chunk/re-pad legal+passed -- {'tolerance': 1e-06, 'criterion': '分块路与参考路损失及 W/b 梯度逐项绝对误差 <= tolerance', 'max_abs_loss_error': 0.0, 'max_abs_weight_grad_error': 5.88418203051333e-15, 'max_abs_bias_grad_error': 1.7763568394002505e-15, 'max_abs_error_overall': 5.88418203051333e-15, 'weight_elements_within_tolerance': 320, 'weight_elements_total': 320, 'bias_elements_within_tolerance': 64, 'bias_elements_total': 64, 'passed': True}
+[PASS] re-chunk/re-pad loss matches original -- 0.000e+00
+[PASS] re-chunk/re-pad dW matches original <=1e-12 -- 0.000e+00
+[PASS] re-chunk/re-pad padding skipped count
 [PASS] GET /health 200 -- {"status":"ok","service":"ctc-chunk-verify","version":"1.0.0","torch":"2.15.0+cpu","device":"cpu","torch_threads":4}
 [PASS] POST /verify example 200 -- {"service":"ctc-chunk-verify","status":"ok","legal_alignment":true,"reason":null,"request_summary":{"chunk_count_in_request":2,"chunk_count_used":2,"feature_dim":4,"vocab_size":7,"targets":[3,3],"target_length":2,"blank":0,"precision":"float64","total_valid_frames":12,"valid_frames_per_chunk":[6,6],
-[PASS] HTTP example passed -- {'tolerance': 1e-06, 'criterion': '分块路与参考路损失及 W/b 梯度逐项绝对误差 <= tolerance', 'max_abs_loss_error': 0.0, 'max_abs_weight_grad_error': 7.327471962526033e-15, 'max_abs_bias_grad_error': 1.7763568394002505e-15, 'max_abs_error_overall': 7.327471962526033e-15, 'weight_elements_within_tolerance': 28, 'weight_elements_total': 28, 'bias_elements_within_tolerance': 7, 'bias_elements_total': 7, 'passed': True}
+[PASS] HTTP example passed -- {'tolerance': 1e-06, 'criterion': '分块路与参考路损失及 W/b 梯度逐项绝对误差 <= tolerance', 'max_abs_loss_error': 0.0, 'max_abs_weight_grad_error': 7.327471962526033e-15, 'max_abs_bias_grad_error': 2.6645352591003757e-15, 'max_abs_error_overall': 7.327471962526033e-15, 'weight_elements_within_tolerance': 28, 'weight_elements_total': 28, 'bias_elements_within_tolerance': 7, 'bias_elements_total': 7, 'passed': True}
 [PASS] POST /api/ctc/verify illegal 200+legal=false -- {"service":"ctc-chunk-verify","status":"ok","legal_alignment":false,"reason":"无合法 CTC 对齐：目标序列 [5, 5] 长度 L=2，其中相邻相同标签 1 对；按 CTC 规则，每对相邻相同标签之间必须至少有 1 个空白(0)帧隔开，因此整段至少需要 3 个有效帧，而各块有效帧合计 T=2（每块 [1, 1]）。",
-2026-12-08 17:25:04,639 WARNING ctc_chunk.api: bad request: 字段 chunks 必须是非空数组，元素为特征块
-2026-12-08 17:25:04,639 INFO httpx: HTTP Request: POST http://testserver/verify "HTTP/1.1 400 Bad Request"
 [PASS] target contains blank 0 -> 400 -- 400 {"detail":"目标标签中包含空白标签 0；targets 应只含非空标签 (>=1)"}
 [PASS] empty chunks -> 400 -- 400
 
 ==============================================================================
-SELF-CHECK ALL PASSED: 227 checks
-主样例最大绝对误差: loss=0.000e+00 dW=7.327e-15 db=1.776e-15
-主样例对齐峰值字节: 1136；重算对齐帧数: 24
-EXIT=0
+SELF-CHECK ALL PASSED: 244 checks
+主样例最大绝对误差: loss=0.000e+00 dW=7.327e-15 db=2.665e-15
+主样例对齐峰值字节: 912；重算对齐帧数: 24

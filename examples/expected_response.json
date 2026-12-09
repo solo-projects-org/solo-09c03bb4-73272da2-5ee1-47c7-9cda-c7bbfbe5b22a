@@ -37,11 +37,11 @@
           2.2643614575689295,
           -1.4045009407081976,
           -1.0182098820119352,
-          -0.05585336291297027
+          -0.05585336291297016
         ],
         [
-          -0.32623223843329774,
-          0.7843037383256825,
+          -0.3262322384332978,
+          0.7843037383256826,
           -0.3088870877058019,
           -0.5171293794416225
         ],
@@ -58,22 +58,22 @@
           3.0080299638662966
         ],
         [
-          -0.4264672586943879,
+          -0.42646725869438795,
           -0.5601041101068833,
-          0.7035114575270353,
+          0.7035114575270354,
           -1.1822376797645628
         ],
         [
           -0.5061781829812644,
-          0.20959179075017856,
+          0.20959179075017859,
           0.5088182882298882,
           -0.39421077798294557
         ],
         [
-          -0.36464036184834925,
+          -0.3646403618483493,
           0.2972337063320494,
           0.42330918440130744,
-          -0.4924228559091729
+          -0.492422855909173
         ]
       ],
       "reference": [
@@ -126,7 +126,7 @@
       ],
       "num_elements": 28,
       "max_abs_diff": 7.327471962526033e-15,
-      "mean_abs_diff": 1.5582773167060234e-15,
+      "mean_abs_diff": 1.5652162106099306e-15,
       "max_abs_diff_flat_index": 1,
       "elements_within_tolerance": 28,
       "elements_total": 28
@@ -135,11 +135,11 @@
       "chunked": [
         -3.660129433709344,
         1.8377691360665975,
-        1.262277886695612,
-        -4.372707545980452,
+        1.2622778866956121,
+        -4.372707545980453,
         1.9526530135675688,
         1.477011397949196,
-        1.503125545410822
+        1.5031255454108223
       ],
       "reference": [
         -3.660129433709345,
@@ -154,8 +154,8 @@
         7
       ],
       "num_elements": 7,
-      "max_abs_diff": 1.7763568394002505e-15,
-      "mean_abs_diff": 6.344131569286609e-16,
+      "max_abs_diff": 2.6645352591003757e-15,
+      "mean_abs_diff": 8.247371040072592e-16,
       "max_abs_diff_flat_index": 3,
       "elements_within_tolerance": 7,
       "elements_total": 7
@@ -166,7 +166,7 @@
     "criterion": "分块路与参考路损失及 W/b 梯度逐项绝对误差 <= tolerance",
     "max_abs_loss_error": 0.0,
     "max_abs_weight_grad_error": 7.327471962526033e-15,
-    "max_abs_bias_grad_error": 1.7763568394002505e-15,
+    "max_abs_bias_grad_error": 2.6645352591003757e-15,
     "max_abs_error_overall": 7.327471962526033e-15,
     "weight_elements_within_tolerance": 28,
     "weight_elements_total": 28,
@@ -184,15 +184,22 @@
     "padded_frames_skipped": 3,
     "phase_a_alignment_frames": 12,
     "recomputed_alignment_frames": 24,
+    "phase_a_seconds": 0.0027443901635706425,
+    "phase_b_gradient_seconds": 0.007083024363964796,
     "recompute_breakdown": {
       "forward_alpha_rows_recomputed": 12,
       "backward_beta_rows_recomputed": 12,
       "note": "梯度阶段每块重算 n_i 行 alpha 与 n_i 行 beta/D，合计 2*T"
     },
-    "alignment_state_peak_bytes": 1136,
-    "alignment_peak_bytes": 1136,
+    "alignment_state_peak_bytes": 912,
+    "alignment_peak_bytes": 912,
     "max_concurrent_acoustic_head_backprop_graphs": 1,
     "full_acoustic_output_concatenated_in_chunked_path": false,
+    "posterior_backend": "cpp_ctypes",
+    "posterior_buffer_peak_bytes": 112,
+    "posterior_buffer_peak_elements": 14,
+    "posterior_buffer_depends_on_vocab": false,
+    "sparse_unique_label_columns_peak": 2,
     "memory_breakdown": {
       "dtype": "float64",
       "dtype_bytes": 8,
@@ -203,9 +210,10 @@
       "boundary_state_bytes": 80,
       "max_chunk_valid_frames": 6,
       "peak_scope_accounting": {
-        "chunk_1_recomputed_tables": 1056,
-        "chunk_0_recomputed_tables": 1056
-      }
+        "chunk_1_recomputed_tables": 832,
+        "chunk_0_recomputed_tables": 832
+      },
+      "posterior_peak_note": "新路径：coef[T,M]+labels[M]，M<=L+1 为转录去重标签数，聚合临时缓冲与传给反传的后验系数均不按 V 分配"
     }
   }
 }
